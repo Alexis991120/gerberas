@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campo de Gerberas 🌸</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 70%, #90EE90 100%);
+      overflow: hidden;
+      font-family: 'Arial', sans-serif;
+      transition: background 2s ease;
+      position: relative;
+    }
+
+    body.field-active {
+      background: linear-gradient(to bottom, #5eb3e8 0%, #96e4ff 50%, #4fb349 100%);
+    }
+
+    /* Sol */
+    .sun {
+      position: absolute;
+      top: 50px;
+      right: 80px;
+      width: 80px;
+      height: 80px;
+      background: radial-gradient(circle, #FFF59D, #FFD700);
+      border-radius: 50%;
+      box-shadow: 0 0 40px rgba(255, 215, 0, 0.6);
+      opacity: 0;
+      transition: opacity 2s ease;
+    }
+
+    .sun.visible {
+      opacity: 1;
+    }
+
+    /* Nubes */
+    .cloud {
+      position: absolute;
+      opacity: 0;
+      transition: opacity 2s ease;
+    }
+
+    .cloud.visible {
+      opacity: 0.8;
+      animation: floatCloud 30s linear infinite;
+    }
+
+    @keyframes floatCloud {
+      from { transform: translateX(-100px); }
+      to { transform: translateX(100vw); }
+    }
+
+    .cloud1 { top: 80px; left: 20%; }
+    .cloud2 { top: 120px; left: 60%; animation-delay: 5s; }
+
+    /* Instrucción */
+    .instruction {
+      position: relative;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.95);
+      padding: 15px 30px;
+      border-radius: 30px;
+      font-size: 16px;
+      color: #333;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+      animation: pulse 2s ease-in-out infinite;
+      z-index: 1000;
+      text-align: center;
+      max-width: 90%;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.05); }
+    }
+
+    .instruction.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s ease;
+    }
+
+    /* Gerbera principal */
+    .gerbera-container {
+      position: relative;
+      cursor: pointer;
+      transition: all 0.5s ease;
+        top: 0%;
+      left: -20%;
+    }
+
+    .gerbera-container:hover {
+      transform: scale(1.1);
+    }
+
+    .gerbera {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      animation: sway 3s ease-in-out infinite;
+    }
+
+    @media (max-width: 768px) {
+      .gerbera {
+        width: 120px;
+        height: 120px;
+      }
+      
+      .sun {
+        width: 60px;
+        height: 60px;
+        top: 40px;
+        right: 40px;
+      }
+    }
+
+    .petal {
+      position: absolute;
+      width: 50px;
+      height: 18px;
+      background: radial-gradient(ellipse at 30% 30%, #ff94c7, #ff4f85);
+      border-radius: 60% 40% 40% 60% / 50% 50% 50% 50%;
+      top: 50%;
+      left: 50%;
+      transform-origin: 0% 50%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      clip-path: ellipse(100% 100% at 40% 50%);
+    }
+
+    @media (max-width: 768px) {
+      .petal {
+        width: 40px;
+        height: 15px;
+      }
+    }
+
+    .center {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      background: radial-gradient(circle at 35% 35%, #8B4513, #3d2817);
+      border-radius: 50%;
+      top: 50%;
+      left: 30%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    @media (max-width: 768px) {
+      .center {
+        width: 40px;
+        height: 40px;
+      }
+    }
+
+    /* Textura del centro */
+    .center::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        radial-gradient(circle at 20% 30%, rgba(139, 69, 19, 0.8) 2px, transparent 2px),
+        radial-gradient(circle at 60% 50%, rgba(139, 69, 19, 0.8) 2px, transparent 2px),
+        radial-gradient(circle at 40% 70%, rgba(139, 69, 19, 0.8) 2px, transparent 2px),
+        radial-gradient(circle at 80% 40%, rgba(139, 69, 19, 0.8) 2px, transparent 2px);
+      background-size: 100% 100%;
+      border-radius: 50%;
+    }
+
+    .stem {
+      position: absolute;
+      width: 12px;
+      height: 180px;
+      background: linear-gradient(to right, #2e6a2f, #3d8c40, #2e6a2f);
+      top: 80%;
+      left: 30%;
+      transform: translateX(-50%);
+      border-radius: 10px;
+      box-shadow: 2px 0 5px rgba(0, 0, 0, 0.2);
+    }
+
+    @media (max-width: 768px) {
+      .stem {
+        width: 10px;
+        height: 150px;
+      }
+    }
+
+    /* Hojas del tallo */
+    .leaf {
+      position: absolute;
+      width: 30px;
+      height: 15px;
+      background: linear-gradient(to right, #2e6a2f, #3d8c40);
+      border-radius: 0 50% 50% 0;
+      left: -30px;
+      box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .leaf.right {
+      transform: scaleX(-1);
+      left: auto;
+      right: -30px;
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+
+    /* Campo completo */
+    .field {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: none;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .field.active {
+      display: block;
+      opacity: 1;
+    }
+
+    /* Pasto */
+    .grass {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 30%;
+      background: linear-gradient(to bottom, #4fb349, #3d8c40);
+    }
+
+    .grass-blade {
+      position: absolute;
+      width: 3px;
+      background: linear-gradient(to top, #2e6a2f, #4fb349);
+      border-radius: 50% 50% 0 0;
+      animation: swayGrass 2s ease-in-out infinite;
+    }
+
+    @keyframes swayGrass {
+      0%, 100% { transform: rotate(-1deg); }
+      50% { transform: rotate(1deg); }
+    }
+
+    /* Flores del campo */
+    .flower {
+      position: absolute;
+      transform-origin: bottom center;
+      animation: breeze 4s ease-in-out infinite;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+    }
+
+    @keyframes breeze {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+
+    .flower .petal {
+      animation: petalFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes petalFloat {
+      0%, 100% { 
+        transform: translate(-25px, -9px) rotate(var(--rotation)); 
+      }
+      50% { 
+        transform: translate(-25px, -9px) rotate(var(--rotation)) scale(1.05); 
+      }
+    }
+
+    /* Nubes SVG */
+    svg.cloud-svg {
+      fill: white;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.1));
+    }
+
+    /* Frases flotantes */
+    .love-message {
+      position: absolute;
+      font-size: 18px;
+      font-weight: bold;
+      color: #ff1744;
+      text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.8),
+                   0 0 10px rgba(255, 23, 68, 0.5);
+      white-space: nowrap;
+      opacity: 0;
+      animation: floatMessage 8s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    @media (max-width: 768px) {
+      .love-message {
+        font-size: 14px;
+      }
+    }
+
+    @keyframes floatMessage {
+      0% {
+        opacity: 0;
+        transform: translateY(20px) scale(0.8);
+      }
+      10% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      90% {
+        opacity: 1;
+        transform: translateY(-10px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-30px) scale(0.8);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="instruction" id="instruction">🌸 Da click a la flor 🌸</div>
+  
+  <div class="sun" id="sun"></div>
+  
+  <!-- Nubes -->
+  <svg class="cloud cloud1" id="cloud1" width="100" height="50" viewBox="0 0 100 50">
+    <ellipse cx="25" cy="35" rx="20" ry="15" fill="white"/>
+    <ellipse cx="45" cy="30" rx="25" ry="18" fill="white"/>
+    <ellipse cx="65" cy="35" rx="20" ry="15" fill="white"/>
+    <ellipse cx="45" cy="20" rx="15" ry="12" fill="white"/>
+  </svg>
+  
+  <svg class="cloud cloud2" id="cloud2" width="120" height="60" viewBox="0 0 120 60">
+    <ellipse cx="30" cy="40" rx="25" ry="18" fill="white"/>
+    <ellipse cx="60" cy="35" rx="30" ry="22" fill="white"/>
+    <ellipse cx="85" cy="40" rx="25" ry="18" fill="white"/>
+    <ellipse cx="60" cy="22" rx="20" ry="15" fill="white"/>
+  </svg>
+
+  <div class="gerbera-container" id="gerberaContainer">
+    <div class="gerbera" id="gerbera"></div>
+  </div>
+  
+  <div class="field" id="field">
+    <div class="grass" id="grass"></div>
+  </div>
+
+  <script>
+    const gerbera = document.getElementById('gerbera');
+    const gerberaContainer = document.getElementById('gerberaContainer');
+    const field = document.getElementById('field');
+    const grass = document.getElementById('grass');
+    const instruction = document.getElementById('instruction');
+    const sun = document.getElementById('sun');
+    const cloud1 = document.getElementById('cloud1');
+    const cloud2 = document.getElementById('cloud2');
+
+    // Crear pétalos de la flor principal
+    const colors = ['#ff4f85', '#ff6b9d', '#ff94c7', '#c06c84', '#ff5f8f'];
+    for (let i = 0; i < 20; i++) {
+      const petal = document.createElement('div');
+      petal.classList.add('petal');
+      const rotation = i * 18;
+      petal.style.transform = `translate(-25px, -9px) rotate(${rotation}deg)`;
+      petal.style.setProperty('--rotation', rotation + 'deg');
+      petal.style.background = `radial-gradient(ellipse at 30% 30%, ${colors[i % colors.length]}, ${colors[(i + 1) % colors.length]})`;
+      petal.style.animationDelay = (i * 0.1) + 's';
+      gerbera.appendChild(petal);
+    }
+
+    const center = document.createElement('div');
+    center.classList.add('center');
+    gerbera.appendChild(center);
+
+    const stem = document.createElement('div');
+    stem.classList.add('stem');
+    
+    // Agregar hojas al tallo
+    const leaf1 = document.createElement('div');
+    leaf1.classList.add('leaf');
+    leaf1.style.top = '40px';
+    stem.appendChild(leaf1);
+
+    const leaf2 = document.createElement('div');
+    leaf2.classList.add('leaf', 'right');
+    leaf2.style.top = '80px';
+    stem.appendChild(leaf2);
+
+    gerbera.appendChild(stem);
+
+    // Al hacer clic, mostrar campo de gerberas
+    gerberaContainer.addEventListener('click', () => {
+      instruction.classList.add('hidden');
+      gerberaContainer.style.opacity = '0';
+      gerberaContainer.style.transform = 'scale(0.5)';
+      
+      setTimeout(() => {
+        gerberaContainer.style.display = 'none';
+        field.classList.add('active');
+        document.body.classList.add('field-active');
+        sun.classList.add('visible');
+        cloud1.classList.add('visible');
+        cloud2.classList.add('visible');
+        createField();
+      }, 500);
+    });
+
+    // Crear campo lleno de flores
+    function createField() {
+      // Crear pasto
+      for (let i = 0; i < 100; i++) {
+        const blade = document.createElement('div');
+        blade.classList.add('grass-blade');
+        blade.style.left = Math.random() * 100 + '%';
+        blade.style.bottom = '0';
+        blade.style.height = (20 + Math.random() * 30) + 'px';
+        blade.style.animationDelay = (Math.random() * 2) + 's';
+        grass.appendChild(blade);
+      }
+
+      // Crear mensajes de amor flotantes
+      const loveMessages = [
+        'Mereces todas las flores del mundo.',
+        'Me haces extremadamente feliz amor ❤️.',
+        'Felices 2 meses corazón ❤️.',
+        'TE AMO ❤️',
+        'Gracias por ser parte de mi vida',
+        'Por una vida juntos'
+      ];
+
+      loveMessages.forEach((message, index) => {
+        const messageEl = document.createElement('div');
+        messageEl.classList.add('love-message');
+        messageEl.textContent = message;
+        
+        // Posición aleatoria
+        messageEl.style.left = (20 + Math.random() * 60) + '%';
+        messageEl.style.top = (20 + Math.random() * 40) + '%';
+        
+        // Delay diferente para cada mensaje
+        messageEl.style.animationDelay = (index * 2.5) + 's';
+        
+        field.appendChild(messageEl);
+      });
+
+      // Crear flores
+      const flowerColors = [
+        ['#ff4f85', '#ff94c7'],
+        ['#ff6b9d', '#ffb3d9'],
+        ['#c06c84', '#ff8fab'],
+        ['#ff5f8f', '#ffa8c5'],
+        ['#e74c3c', '#ff7979'],
+        ['#f39c12', '#f8c471'],
+        ['#9b59b6', '#d7bde2'],
+        ['#3498db', '#85c1e9'],
+        ['#1abc9c', '#76d7c4']
+      ];
+
+      const total = window.innerWidth < 768 ? 35 : 60;
+      
+      for (let i = 0; i < total; i++) {
+        const flower = document.createElement('div');
+        flower.classList.add('flower');
+        flower.style.left = Math.random() * 100 + '%';
+        flower.style.bottom = Math.random() * 60 + '%';
+        flower.style.animationDelay = (Math.random() * 4) + 's';
+        
+        const scale = 0.4 + Math.random() * 0.6;
+        flower.style.transform = `scale(${scale})`;
+        flower.style.zIndex = Math.floor(scale * 100);
+
+        const colorPair = flowerColors[Math.floor(Math.random() * flowerColors.length)];
+
+        // Crear contenedor de la flor
+        const flowerHead = document.createElement('div');
+        flowerHead.style.position = 'relative';
+        flowerHead.style.width = '50px';
+        flowerHead.style.height = '50px';
+
+        // Crear pétalos pequeños
+        const petalCount = 16;
+        for (let j = 0; j < petalCount; j++) {
+          const p = document.createElement('div');
+          p.style.position = 'absolute';
+          p.style.width = '20px';
+          p.style.height = '8px';
+          p.style.background = `linear-gradient(to right, ${colorPair[1]}, ${colorPair[0]})`;
+          p.style.borderRadius = '50% 50% 50% 50% / 60% 60% 40% 40%';
+          p.style.top = '25px';
+          p.style.left = '25px';
+          p.style.transformOrigin = '0% 50%';
+          p.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.15)';
+          
+          const rotation = j * (360 / petalCount);
+          p.style.transform = `rotate(${rotation}deg)`;
+          flowerHead.appendChild(p);
+        }
+
+        const c = document.createElement('div');
+        c.style.position = 'absolute';
+        c.style.width = '16px';
+        c.style.height = '16px';
+        c.style.background = 'radial-gradient(circle at 35% 35%, #654321, #3d2817)';
+        c.style.borderRadius = '50%';
+        c.style.top = '17px';
+        c.style.left = '17px';
+        c.style.zIndex = '10';
+        c.style.boxShadow = 'inset 0 1px 4px rgba(0, 0, 0, 0.5)';
+        flowerHead.appendChild(c);
+
+        flower.appendChild(flowerHead);
+
+        const s = document.createElement('div');
+        s.classList.add('stem');
+        s.style.width = '5px';
+        s.style.height = `${60 + Math.random() * 80}px`;
+        s.style.left = '50%';
+        s.style.transform = 'translateX(-50%)';
+        
+        // Agregar una hoja a algunas flores
+        if (Math.random() > 0.5) {
+          const leafSmall = document.createElement('div');
+          leafSmall.classList.add('leaf');
+          leafSmall.style.width = '15px';
+          leafSmall.style.height = '8px';
+          leafSmall.style.top = '30px';
+          leafSmall.style.left = '-15px';
+          s.appendChild(leafSmall);
+        }
+        
+        flower.appendChild(s);
+        field.appendChild(flower);
+      }
+    }
+  </script>
+</body>
+</html>
